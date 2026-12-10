@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Osmose und Diffusion – Das Ei-Experiment</title>
+<meta name="description" content="Interaktive Animation zu Diffusion und Osmose am Beispiel des Ei-Experiments (NaTech 7).">
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#ffffff; --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb;
+    --accent:#2563eb; --water:#3b82f6; --sugar:#e11d48; --dye:#7c3aed; --prot:#eab308;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+  header{background:linear-gradient(120deg,#1e3a8a,#4f46e5);color:#fff;padding:22px 18px 18px}
+  header .wrap{max-width:1000px;margin:0 auto}
+  header h1{margin:0;font-size:clamp(1.4rem,3.5vw,2rem)}
+  header p{margin:4px 0 0;opacity:.85}
+  nav{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+  nav .wrap{max-width:1000px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:6px 10px}
+  .tab{border:0;background:none;padding:10px 14px;border-radius:10px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
+  .tab[aria-selected="true"]{background:#eef2ff;color:#3730a3}
+  main{max-width:1000px;margin:0 auto;padding:16px 12px 40px}
+  .panel{display:none}
+  .panel.active{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  h2{margin:4px 0 10px;font-size:1.3rem}
+  h3{margin:14px 0 6px;font-size:1.05rem}
+  canvas{display:block;width:100%;height:auto;border-radius:12px;background:#fbfcff;touch-action:manipulation}
+  .controls{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px}
+  .controls label{display:flex;align-items:center;gap:6px;font-size:.95rem}
+  button.btn{font:inherit;font-weight:600;border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;padding:8px 14px;border-radius:10px;cursor:pointer}
+  button.btn:hover{background:#e0e7ff}
+  button.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.btn.on{background:#3730a3;color:#fff;border-color:#3730a3}
+  input[type=range]{width:150px}
+  .info p{margin:6px 0}
+  .box{border-left:4px solid var(--accent);background:#f1f5ff;padding:8px 12px;border-radius:8px;margin:10px 0}
+  .box.warn{border-color:#f59e0b;background:#fffbeb}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:.92rem}
+  .dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+  .meters{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:center;margin-top:12px}
+  .meter{font-size:.92rem}
+  .bar{height:12px;background:#eef2f7;border-radius:6px;overflow:hidden;margin-top:3px}
+  .bar i{display:block;height:100%;background:var(--water);width:50%;transition:width .3s}
+  .mini{width:84px;height:84px}
+  ol.task li{margin:4px 0}
+  details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;background:#fff}
+  summary{cursor:pointer;font-weight:600}
+  footer{max-width:1000px;margin:0 auto;padding:0 14px 30px;color:var(--muted);font-size:.85rem}
+  @media (max-width:600px){ .meters{grid-template-columns:1fr} .mini{justify-self:center} input[type=range]{width:120px} }
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <h1>Osmose und Diffusion</h1>
+  <p>Interaktive Animation zum Ei-Experiment · NaTech</p>
+</div></header>
+
+<nav><div class="wrap" role="tablist">
+  <button class="tab" role="tab" data-tab="diff">1 · Diffusion</button>
+  <button class="tab" role="tab" data-tab="ei">2 · Ei-Experiment</button>
+  <button class="tab" role="tab" data-tab="teil">3 · Teilchen an der Eihaut</button>
+  <button class="tab" role="tab" data-tab="merk">4 · Merksätze</button>
+</div></nav>
+
+<main>
+
+<!-- ============ 1 DIFFUSION ============ -->
+<section class="panel" id="p-diff">
+  <div class="card">
+    <h2>Diffusion: Lebensmittelfarbe im Wasser</h2>
+    <canvas id="cDiff" width="800" height="520" aria-label="Animation: Farbstoff verteilt sich im Wasserglas"></canvas>
+    <div class="controls">
+      <button class="btn primary" id="dDrop">Farbtropfen geben</button>
+      <button class="btn" id="dPlay">Pause</button>
+      <label>Temperatur: kalt <input type="range" id="dTemp" min="0.3" max="2.5" step="0.1" value="1"> warm</label>
+      <label><input type="checkbox" id="dPart"> Teilchenmodell zeigen</label>
+      <button class="btn" id="dReset">Zurücksetzen</button>
+    </div>
+    <div class="legend" id="dLegend" hidden>
+      <span><i class="dot" style="background:var(--water)"></i>Wasserteilchen</span>
+      <span><i class="dot" style="background:var(--dye)"></i>Farbstoffteilchen</span>
+    </div>
+  </div>
+  <div class="card info">
+    <p><b>So geht's:</b> Tippe ins Glas oder drücke «Farbtropfen geben». Schalte danach das <i>Teilchenmodell</i> ein: Was du von blossem Auge als Farbwolke siehst, sind unzählige kleine Teilchen, die sich ständig zufällig bewegen.</p>
+    <div class="box"><b>Diffusion</b> ist die selbstständige Ausbreitung von Teilchen <b>von einem Bereich hoher Konzentration zu einem Bereich niedriger Konzentration</b> – so lange, bis sie überall gleich verteilt sind. Niemand muss umrühren: Die Eigenbewegung der Teilchen reicht.</div>
+    <h3>Beobachtungsaufträge</h3>
+    <ol class="task">
+      <li>Gib einen Tropfen in kaltes und einen in warmes Wasser. Was fällt dir auf? Begründe mit dem Teilchenmodell.</li>
+      <li>Bewegt sich ein einzelnes Farbteilchen gezielt nach aussen? Beobachte genau.</li>
+      <li>Hört die Bewegung auf, wenn die Farbe gleichmässig verteilt ist?</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 2 EI-EXPERIMENT ============ -->
+<section class="panel" id="p-ei">
+  <div class="card">
+    <h2 id="eTitle">Ei-Experiment</h2>
+    <div class="controls" style="margin-top:0;margin-bottom:10px">
+      <button class="btn on" id="ePh1">Schritt 1: Entkalken</button>
+      <button class="btn" id="ePh2">Schritt 2–4: Wasser vs. Zuckerwasser</button>
+    </div>
+    <canvas id="cEgg" width="900" height="540" aria-label="Animation: Eier im Essig und in Wasser bzw. Zuckerwasser"></canvas>
+    <div class="controls">
+      <button class="btn primary" id="ePlay">▶ Abspielen</button>
+      <label>Zeit <input type="range" id="eT" min="0" max="1000" value="0"> <b id="eTime">0 h</b></label>
+      <label id="eFlowL"><input type="checkbox" id="eFlow" checked> Wasserfluss zeigen</label>
+    </div>
+  </div>
+  <div class="card info" id="eInfo1">
+    <h3>Schritt 1: Entkalken im Essig (24–48 h)</h3>
+    <p>Die Eierschale besteht aus Kalk. Die Essigsäure löst den Kalk auf – dabei entstehen Bläschen aus Kohlenstoffdioxid (CO₂). Am Schluss ist die harte Schale weg. Übrig bleibt die dünne, gummiartige <b>Eihaut</b>, die das Ei zusammenhält.</p>
+    <div class="box">Die Eihaut ist eine <b>semipermeable (halbdurchlässige) Membran</b>: Kleine Teilchen wie Wasser können hindurch, grosse Teilchen wie Zucker nicht.</div>
+  </div>
+  <div class="card info" id="eInfo2" hidden>
+    <h3>Schritt 2–4: Ein Ei ins Wasser, ein Ei ins Zuckerwasser (24 h)</h3>
+    <p><b>Links (Wasser mit Lebensmittelfarbe):</b> Im Ei sind viele Stoffe gelöst, im Wasser fast keine. Wasser wandert durch die Eihaut <b>ins Ei</b> – das Ei <b>quillt auf</b>. Zusätzlich gelangt die Lebensmittelfarbe ins Ei und färbt es (Diffusion).</p>
+    <p><b>Rechts (Zuckerwasser/Sirup):</b> Draussen sind viel mehr Teilchen gelöst als im Ei. Wasser wandert <b>aus dem Ei hinaus</b> – das Ei <b>schrumpft</b> und wird runzlig.</p>
+    <p>Die gestrichelte Linie zeigt die ursprüngliche Grösse.</p>
+    <div class="controls"><button class="btn" data-goto="teil" data-sc="B">Linkes Ei als Teilchenmodell →</button><button class="btn" data-goto="teil" data-sc="A">Rechtes Ei als Teilchenmodell →</button></div>
+  </div>
+</section>
+
+<!-- ============ 3 TEILCHEN ============ -->
+<section class="panel" id="p-teil">
+  <div class="card">
+    <h2>Teilchen an der Eihaut</h2>
+    <div class="controls" style="margin-top:0;margin-bottom:10px">
+      <button class="btn on" id="tScA">Ei in Zuckerwasser</button>
+      <button class="btn" id="tScB">Ei in Wasser + Lebensmittelfarbe</button>
+    </div>
+    <canvas id="cTeil" width="900" height="520" aria-label="Animation: Wasser- und Zuckerteilchen an einer halbdurchlässigen Membran"></canvas>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--water)"></i>Wasser</span>
+      <span><i class="dot" style="background:var(--sugar)"></i>Zucker</span>
+      <span><i class="dot" style="background:var(--prot)"></i>gelöste Stoffe im Ei (z.&nbsp;B. Eiweiss)</span>
+      <span><i class="dot" style="background:var(--dye)"></i>Lebensmittelfarbe</span>
+      <span><b style="letter-spacing:-2px">▮ ▮ ▮</b> Eihaut mit Poren</span>
+    </div>
+    <div class="meters">
+      <div class="meter">Wasserteilchen im Ei: <b id="nL">90</b><div class="bar"><i id="barL"></i></div></div>
+      <div class="meter">Wasserteilchen im Glas: <b id="nR">90</b><div class="bar"><i id="barR"></i></div></div>
+      <svg class="mini" viewBox="0 0 100 100" aria-label="Grösse des Eis">
+        <ellipse cx="50" cy="52" rx="24" ry="32" fill="none" stroke="#9ca3af" stroke-dasharray="4 3"/>
+        <ellipse id="miniEgg" cx="50" cy="52" rx="24" ry="32" fill="#fef3c7" stroke="#a16207" stroke-width="1.5" opacity=".9"/>
+        <text x="50" y="97" text-anchor="middle" font-size="10" fill="#6b7280">Grösse Ei</text>
+      </svg>
+    </div>
+    <p class="meter" style="margin:8px 0 0">Durch die Eihaut gewandert: <b id="nLR">0</b> hinaus · <b id="nRL">0</b> hinein · <span id="netto"></span><span id="dyeIn"></span></p>
+    <div class="controls">
+      <button class="btn" id="tPlay">Pause</button>
+      <label>Tempo <input type="range" id="tSpeed" min="1" max="4" step="1" value="2"></label>
+      <label><input type="checkbox" id="tBind" checked> gebundenes Wasser markieren</label>
+      <button class="btn" id="tReset">Neu starten</button>
+    </div>
+  </div>
+  <div class="card info">
+    <p><b>Was passiert?</b> Alle Teilchen bewegen sich ständig zufällig. Wasserteilchen sind klein und passen durch die Poren der Eihaut – in <b>beide</b> Richtungen. Zuckerteilchen und die gelösten Stoffe im Ei sind zu gross und bleiben auf ihrer Seite.</p>
+    <p>Gelöste Teilchen halten Wasserteilchen fest (helle Ringe). Diese gebundenen Wasserteilchen können nicht durch die Poren. Auf der Seite mit <b>mehr gelösten Teilchen</b> kommen darum <b>weniger freie Wasserteilchen</b> an die Eihaut. Ergebnis: Es wandern mehr Wasserteilchen zu dieser Seite hinüber als zurück.</p>
+    <div class="box warn"><b>Achtung Modell:</b> Das «Festhalten» von Wasser ist eine Vereinfachung für die Schule. Es macht gut sichtbar, <i>in welche Richtung</i> das Wasser wandert, erklärt aber nicht alle physikalischen Ursachen der Osmose.</div>
+    <h3>Beobachtungsaufträge</h3>
+    <ol class="task">
+      <li>Beobachte die Zähler: Wandern Wasserteilchen nur in eine Richtung?</li>
+      <li>In welche Richtung ist der <i>Nettofluss</i> beim Ei im Zuckerwasser, in welche beim Ei im Wasser?</li>
+      <li>Warum gelangt die Lebensmittelfarbe ins Ei, der Zucker aber nicht?</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 4 MERKSÄTZE ============ -->
+<section class="panel" id="p-merk">
+  <div class="card info">
+    <h2>Merksätze</h2>
+    <div class="box"><b>Diffusion:</b> Teilchen verteilen sich durch ihre Eigenbewegung von selbst <b>vom Ort hoher Konzentration zum Ort niedriger Konzentration</b>, bis sie gleichmässig verteilt sind. Je wärmer, desto schneller.<br><i>Beispiel: Lebensmittelfarbe im Wasser.</i></div>
+    <div class="box"><b>Osmose:</b> Wasser wandert durch eine <b>semipermeable (halbdurchlässige) Membran</b> von der Seite mit <b>weniger gelösten Teilchen</b> zur Seite mit <b>mehr gelösten Teilchen</b>.<br><i>Beispiel: Das Ei im Zuckerwasser schrumpft, das Ei im Wasser quillt auf.</i></div>
+    <div class="box warn"><b>Stolperfalle «Konzentration»:</b> Bei der Osmose ist mit «Konzentration» die Konzentration der <b>gelösten Stoffe</b> (z.&nbsp;B. Zucker) gemeint – nicht die des Wassers. Wasser wandert also zur Seite mit der <b>höheren Zuckerkonzentration</b>.</div>
+    <div class="box"><b>Zusammenhang:</b> Osmose ist ein Spezialfall der Diffusion: Es diffundiert Wasser, und eine Membran hält die gelösten Stoffe zurück.</div>
+
+    <h3>Kontrollfragen</h3>
+    <details><summary>1. Warum braucht es beim Ei-Experiment zuerst den Essig?</summary><p>Der Essig löst die Kalkschale auf. Erst dann liegt die Eihaut frei, durch die Wasser ein- und ausströmen kann.</p></details>
+    <details><summary>2. Warum schrumpft das Ei im Zuckerwasser?</summary><p>Draussen sind viel mehr Teilchen gelöst als im Ei. Zucker kann nicht durch die Eihaut, Wasser schon. Es wandert mehr Wasser aus dem Ei hinaus als hinein.</p></details>
+    <details><summary>3. Ist die Lebensmittelfarbe ein Beispiel für Osmose oder für Diffusion?</summary><p>Für Diffusion: Die Farbteilchen verteilen sich von hoher zu niedriger Konzentration. Sie sind klein genug, um auch durch die Eihaut ins Ei zu gelangen.</p></details>
+    <details><summary>4. Was würde passieren, wenn man das geschrumpfte Ei danach in reines Wasser legt?</summary><p>Es würde wieder Wasser aufnehmen und aufquellen, denn jetzt sind im Ei mehr Teilchen gelöst als draussen.</p></details>
+    <details><summary>5. Wo begegnet dir Osmose im Alltag?</summary><p>Zum Beispiel: Salat wird schlaff, wenn man ihn zu früh salzt; Erdbeeren mit Zucker «ziehen Saft»; Pflanzenwurzeln nehmen Wasser auf; Finger werden im Badewasser runzlig.</p></details>
+  </div>
+</section>
+
+</main>
+<footer>Grundlage: Arbeitsblatt «Osmose und Diffusion» (Experiment Ei-Osmose). Die Animationen sind vereinfachte Modelle.</footer>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const TAU=Math.PI*2;
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v);}
+
+function makeCanvas(id,W,H){
+  const c=$(id),ctx=c.getContext('2d'),o={c,ctx,W,H};
+  o.resize=()=>{const w=c.clientWidth||W;const dpr=Math.min(window.devicePixelRatio||1,2);
+    c.width=Math.round(w*dpr);c.height=Math.round(w*H/W*dpr);ctx.setTransform(c.width/W,0,0,c.height/H,0,0);};
+  o.pos=e=>{const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};};
+  window.addEventListener('resize',o.resize);
+  return o;
+}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();}
+function circle(ctx,x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,TAU);}
+function glass(ctx,cx,top,bottom,half,liquidTop,fill){
+  // liquid
+  ctx.save();rr(ctx,cx-half,top,half*2,bottom-top,18);ctx.clip();
+  ctx.fillStyle=fill;ctx.fillRect(cx-half,liquidTop,half*2,bottom-liquidTop);
+  ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(cx-half,liquidTop,half*2,4);
+  ctx.restore();
+  // outline
+  ctx.lineWidth=4;ctx.strokeStyle='#93c5fd';
+  ctx.beginPath();ctx.moveTo(cx-half,top-10);ctx.lineTo(cx-half,bottom-18);ctx.quadraticCurveTo(cx-half,bottom,cx-half+18,bottom);
+  ctx.lineTo(cx+half-18,bottom);ctx.quadraticCurveTo(cx+half,bottom,cx+half,bottom-18);ctx.lineTo(cx+half,top-10);ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.8)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx-half+12,top+20);ctx.lineTo(cx-half+12,bottom-40);ctx.stroke();
+}
+function label(ctx,t,x,y,size,color,align,weight){ctx.font=(weight||'600')+' '+(size||18)+'px system-ui,Segoe UI,Roboto,sans-serif';
+  ctx.fillStyle=color||'#1f2937';ctx.textAlign=align||'center';ctx.textBaseline='middle';ctx.fillText(t,x,y);}
+
+/* ================= TABS ================= */
+let active='diff';
+const mods={};
+function show(t){
+  if(!$('p-'+t)) t='diff';
+  active=t;
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='p-'+t));
+  if(mods[t]) mods[t].cv.resize();
+  try{history.replaceState(null,'','#'+t);}catch(e){}
+}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+document.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>{T.setScenario(b.dataset.sc);show(b.dataset.goto);window.scrollTo({top:0,behavior:'smooth'});}));
+
+/* ================= 1 DIFFUSION ================= */
+const D={cv:makeCanvas('cDiff',800,520),dye:[],water:[],run:true,time:0};
+mods.diff=D;
+const G={x0:250,x1:550,top:110,y1:476};
+const off=document.createElement('canvas');const GC=30,GR=36;off.width=GC;off.height=GR;const octx=off.getContext('2d');const img=octx.createImageData(GC,GR);
+D.reset=()=>{D.dye=[];D.time=0;D.water=[];for(let i=0;i<260;i++)D.water.push({x:rnd(G.x0+3,G.x1-3),y:rnd(G.top+3,G.y1-3)});};
+D.drop=(x,y)=>{for(let i=0;i<260;i++){const a=rnd(0,TAU),r=Math.sqrt(Math.random())*14;
+  D.dye.push({x:Math.min(G.x1-2,Math.max(G.x0+2,x+Math.cos(a)*r)),y:Math.min(G.y1-2,Math.max(G.top+2,y+Math.sin(a)*r))});}};
+function refl(p){if(p.x<G.x0)p.x=2*G.x0-p.x;if(p.x>G.x1)p.x=2*G.x1-p.x;if(p.y<G.top)p.y=2*G.top-p.y;if(p.y>G.y1)p.y=2*G.y1-p.y;}
+D.step=()=>{
+  const T=+$('dTemp').value,s=3.2*T;
+  for(const p of D.dye){p.x+=gauss()*s;p.y+=gauss()*s;refl(p);}
+  for(const p of D.water){p.x+=gauss()*s*1.3;p.y+=gauss()*s*1.3;refl(p);}
+  if(D.dye.length)D.time+=1/60;
+};
+D.draw=()=>{
+  const ctx=D.cv.ctx;ctx.clearRect(0,0,800,520);
+  const T=+$('dTemp').value;
+  const warm=Math.min(1,Math.max(0,(T-0.3)/2.2));
+  const wc=`rgba(${Math.round(186+50*warm)},${Math.round(230-20*warm)},${Math.round(253-40*warm)},.55)`;
+  glass(ctx,400,80,486,160,G.top,wc);
+  // colour cloud
+  if(D.dye.length){
+    const cnt=new Uint16Array(GC*GR);const cw=(G.x1-G.x0)/GC,ch=(G.y1-G.top)/GR;
+    for(const p of D.dye){const i=Math.min(GC-1,Math.floor((p.x-G.x0)/cw)),j=Math.min(GR-1,Math.floor((p.y-G.top)/ch));cnt[j*GC+i]++;}
+    for(let k=0;k<GC*GR;k++){img.data[k*4]=124;img.data[k*4+1]=58;img.data[k*4+2]=237;img.data[k*4+3]=Math.min(235,cnt[k]*34);}
+    octx.putImageData(img,0,0);ctx.imageSmoothingEnabled=true;ctx.globalAlpha=$('dPart').checked?.45:1;
+    ctx.drawImage(off,G.x0,G.top,G.x1-G.x0,G.y1-G.top);ctx.globalAlpha=1;
+  }
+  if($('dPart').checked){
+    ctx.fillStyle='rgba(59,130,246,.75)';for(const p of D.water){circle(ctx,p.x,p.y,2.6);ctx.fill();}
+    ctx.fillStyle='#6d28d9';for(const p of D.dye){circle(ctx,p.x,p.y,2.6);ctx.fill();}
+  }
+  label(ctx,'Wasser',400,505,16,'#6b7280');
+  label(ctx,'Zeit: '+D.time.toFixed(1)+' s',30,30,16,'#374151','left');
+  label(ctx,'Temperatur: '+(T<0.8?'kalt':T<1.6?'mittel':'warm'),770,30,16,warm>0.6?'#b91c1c':'#1d4ed8','right');
+  if(!D.dye.length) label(ctx,'Tippe ins Glas für einen Farbtropfen',400,290,18,'#4b5563');
+};
+D.cv.c.addEventListener('click',e=>{const p=D.cv.pos(e);if(p.x>G.x0&&p.x<G.x1&&p.y>G.top&&p.y<G.y1)D.drop(p.x,p.y);});
+$('dDrop').onclick=()=>D.drop(400+rnd(-20,20),G.top+30);
+$('dPlay').onclick=()=>{D.run=!D.run;$('dPlay').textContent=D.run?'Pause':'Weiter';};
+$('dReset').onclick=()=>D.reset();
+$('dPart').onchange=()=>{$('dLegend').hidden=!$('dPart').checked;};
+D.reset();
+
+/* ================= 2 EI-EXPERIMENT ================= */
+const E={cv:makeCanvas('cEgg',900,540),phase:1,t:0,play:false,bubbles:[],f:0};
+mods.ei=E;
+function eggPath(ctx,cx,cy,w,h,wr){
+  ctx.beginPath();
+  for(let i=0;i<=96;i++){const th=i/96*TAU;
+    const f=1+wr*(0.6*Math.sin(7*th+1)+0.4*Math.sin(13*th+2));
+    const x=w*Math.sin(th)*(1-0.13*Math.cos(th))*f, y=-h*Math.cos(th)*f;
+    i?ctx.lineTo(cx+x,cy+y):ctx.moveTo(cx+x,cy+y);}
+  ctx.closePath();
+}
+function eggPoint(cx,cy,w,h,th){return{x:cx+w*Math.sin(th)*(1-0.13*Math.cos(th)),y:cy-h*Math.cos(th)};}
+const EW=58,EH=76,EY=360,GL=[250,650];
+function setPhase(p){E.phase=p;E.t=0;E.play=false;$('eT').value=0;E.bubbles=[];
+  $('ePh1').classList.toggle('on',p===1);$('ePh2').classList.toggle('on',p===2);
+  $('eInfo1').hidden=p!==1;$('eInfo2').hidden=p!==2;$('eFlowL').style.display=p===2?'':'none';
+  $('ePlay').textContent='▶ Abspielen';}
+$('ePh1').onclick=()=>setPhase(1);$('ePh2').onclick=()=>setPhase(2);
+$('eT').oninput=()=>{E.t=$('eT').value/1000;};
+$('ePlay').onclick=()=>{if(E.t>=1){E.t=0;}E.play=!E.play;$('ePlay').textContent=E.play?'❚❚ Pause':'▶ Abspielen';};
+E.step=()=>{
+  E.f++;
+  if(E.play){E.t=Math.min(1,E.t+0.0022);$('eT').value=Math.round(E.t*1000);if(E.t>=1){E.play=false;$('ePlay').textContent='↺ Nochmals';}}
+  if(E.phase===1){
+    for(const cx of GL){ if(Math.random()<(1-E.t)*0.9){const th=rnd(-1.4,1.4)+(Math.random()<.5?0:Math.PI);const p=eggPoint(cx,EY,EW,EH,th);
+      E.bubbles.push({x:p.x,y:p.y,r:rnd(1.5,4),ph:rnd(0,TAU)});} }
+    for(const b of E.bubbles){b.y-=1.1+b.r*0.25;b.x+=Math.sin(b.y*0.08+b.ph)*0.5;}
+    E.bubbles=E.bubbles.filter(b=>b.y>192);
+  }
+  $('eTime').textContent=Math.round(E.t*(E.phase===1?48:24))+' h';
+};
+function mix(a,b,t){return a.map((v,i)=>Math.round(v+(b[i]-v)*t));}
+E.draw=()=>{
+  const ctx=E.cv.ctx,t=E.t;ctx.clearRect(0,0,900,540);
+  if(E.phase===1){
+    $('eTitle').textContent='Schritt 1: Eier im Essig entkalken';
+    for(const cx of GL){
+      glass(ctx,cx,150,490,140,190,'rgba(253,230,138,.38)');
+      // inner egg (visible through translucent membrane once shell dissolves)
+      eggPath(ctx,cx,EY,EW,EH,0);ctx.fillStyle='rgba(255,247,225,.95)';ctx.fill();
+      circle(ctx,cx,EY+8,30);ctx.fillStyle='rgba(251,191,36,'+(0.15+0.45*t)+')';ctx.fill();
+      // shell
+      ctx.save();ctx.globalAlpha=1-t;eggPath(ctx,cx,EY,EW+2,EH+2,0);ctx.fillStyle='#f3e6d6';ctx.fill();
+      ctx.fillStyle='#d6c3ad';for(let k=0;k<14;k++){const p=eggPoint(cx,EY,EW*0.7,EH*0.75,k*2.1);circle(ctx,p.x+((k*7)%11-5),p.y,1.6);ctx.fill();}
+      ctx.restore();
+      eggPath(ctx,cx,EY,EW,EH,0);ctx.lineWidth=2;ctx.strokeStyle='rgba(120,100,80,'+(0.35+0.4*t)+')';ctx.stroke();
+      label(ctx,'Essig',cx,515,17,'#6b7280');
+    }
+    ctx.strokeStyle='rgba(100,116,139,.8)';ctx.lineWidth=1.2;for(const b of E.bubbles){circle(ctx,b.x,b.y,b.r);ctx.stroke();}
+    label(ctx,t<0.05?'Rohes Ei mit Kalkschale':t<0.95?'Kalk löst sich auf – CO₂-Bläschen steigen auf':'Schale weg: nur noch die Eihaut hält das Ei zusammen',450,60,20,'#1f2937');
+    if(t>0.95){label(ctx,'Eihaut = semipermeable Membran',450,100,17,'#7c3aed','center','600');}
+    label(ctx,Math.round(t*48)+' h',450,130,16,'#6b7280');
+  }else{
+    $('eTitle').textContent='Schritt 2–4: Ei in Wasser vs. Ei in Zuckerwasser';
+    // left: water + dye
+    glass(ctx,GL[0],150,490,140,190,`rgba(139,92,246,${0.32*(1-0.35*t)})`);
+    glass(ctx,GL[1],150,490,140,190,'rgba(217,119,6,.32)');
+    const sL=1+0.1*t,sR=1-0.2*t;
+    // dashed originals
+    for(const cx of GL){ctx.setLineDash([6,5]);eggPath(ctx,cx,EY,EW,EH,0);ctx.lineWidth=1.6;ctx.strokeStyle='rgba(55,65,81,.55)';ctx.stroke();ctx.setLineDash([]);}
+    // left egg
+    const cL=mix([255,247,225],[196,170,250],t*0.85);
+    eggPath(ctx,GL[0],EY,EW*sL,EH*sL,0);ctx.fillStyle=`rgba(${cL},.95)`;ctx.fill();
+    circle(ctx,GL[0],EY+8,30*sL);ctx.fillStyle=`rgba(251,191,36,${0.55*(1-0.5*t)})`;ctx.fill();
+    eggPath(ctx,GL[0],EY,EW*sL,EH*sL,0);ctx.lineWidth=2;ctx.strokeStyle='rgba(91,33,182,.6)';ctx.stroke();
+    // right egg
+    eggPath(ctx,GL[1],EY,EW*sR,EH*sR,0.05*t);ctx.fillStyle='rgba(255,243,214,.95)';ctx.fill();
+    circle(ctx,GL[1],EY+6,28*sR);ctx.fillStyle='rgba(234,179,8,.55)';ctx.fill();
+    eggPath(ctx,GL[1],EY,EW*sR,EH*sR,0.05*t);ctx.lineWidth=2;ctx.strokeStyle='rgba(146,64,14,.7)';ctx.stroke();
+    // flow
+    if($('eFlow').checked){
+      const a=0.95-0.5*t;
+      for(let side=0;side<2;side++){const cx=GL[side],s=side?sR:sL,inward=side===0;
+        for(let k=0;k<10;k++){const th=k/10*TAU+0.3;let pr=((E.f*0.008+k*0.37)%1);if(!inward)pr=pr;
+          const r0=inward?1.75:0.95,r1=inward?1.02:1.75;const rr=r0+(r1-r0)*pr;
+          const p=eggPoint(cx,EY,EW*s*rr,EH*s*rr,th);const q=eggPoint(cx,EY,EW*s*(rr-(r1-r0)*0.12),EH*s*(rr-(r1-r0)*0.12),th);
+          ctx.globalAlpha=a*Math.sin(pr*Math.PI);
+          ctx.strokeStyle='#1d4ed8';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(p.x,p.y);ctx.stroke();
+          ctx.fillStyle='#2563eb';circle(ctx,p.x,p.y,4);ctx.fill();ctx.globalAlpha=1;}
+      }
+    }
+    label(ctx,'Wasser + Lebensmittelfarbe',GL[0],515,17,'#5b21b6');
+    label(ctx,'Zuckerwasser (Sirup)',GL[1],515,17,'#92400e');
+    label(ctx,t<0.3?'Wasser strömt ins Ei …':'Ei quillt auf und färbt sich',GL[0],95,19,'#1f2937');
+    label(ctx,t<0.3?'Wasser strömt aus dem Ei …':'Ei schrumpft und wird runzlig',GL[1],95,19,'#1f2937');
+    label(ctx,Math.round(t*24)+' h',450,40,18,'#6b7280');
+    if($('eFlow').checked){ctx.fillStyle='#2563eb';circle(ctx,385,130,4);ctx.fill();label(ctx,'= Wasser',398,130,14,'#1d4ed8','left','500');}
+  }
+};
+E.cv.c.addEventListener('click',e=>{if(E.phase!==2)return;const p=E.cv.pos(e);if(p.y>150&&p.y<490){if(Math.abs(p.x-GL[0])<140){T.setScenario('B');show('teil');}else if(Math.abs(p.x-GL[1])<140){T.setScenario('A');show('teil');}}});
+setPhase(1);
+
+/* ================= 3 TEILCHEN ================= */
+const T={cv:makeCanvas('cTeil',900,520),P:[],sc:'A',run:true,lr:0,rl:0,n0:90,f:0};
+mods.teil=T;
+const B={l:24,r:876,t:44,b:496,mid:450,mh:4};
+const PER=40,GAP=16;
+const RAD={w:3.6,d:3.6,s:7.5,p:8.5};
+const isSol=p=>p.type==='s'||p.type==='p';
+function inPore(y,r){const rel=(y-B.t)%PER;return rel-r>PER-GAP && rel+r<PER;}
+function addP(type,side,n){for(let i=0;i<n;i++){const a=rnd(0,TAU);
+  const x=side<0?rnd(B.l+28,B.mid-30):rnd(B.mid+30,B.r-28);
+  T.P.push({type,x,y:rnd(B.t+28,B.b-28),vx:Math.cos(a),vy:Math.sin(a),r:RAD[type],host:null,slots:[null,null,null],rot:rnd(0,TAU),cool:0});}}
+function slotPos(s,k){const a=s.rot+k*TAU/3,d=s.r+5.5;return{x:s.x+Math.cos(a)*d,y:s.y+Math.sin(a)*d,a};}
+T.init=()=>{
+  T.P=[];T.lr=0;T.rl=0;T.f=0;
+  addP('w',-1,90);addP('w',1,90);addP('p',-1,8);
+  if(T.sc==='A')addP('s',1,24);else addP('d',1,32);
+  // fill hydration shells from own side
+  const free=T.P.filter(p=>p.type==='w');
+  for(const s of T.P.filter(isSol)){for(let k=0;k<3;k++){const i=free.findIndex(w=>!w.host&&(w.x<B.mid)===(s.x<B.mid));if(i<0)break;const w=free[i];free.splice(i,1);w.host=s;s.slots[k]=w;const q=slotPos(s,k);w.x=q.x;w.y=q.y;}}
+  T.n0=90;
+};
+T.setScenario=sc=>{T.sc=sc;$('tScA').classList.toggle('on',sc==='A');$('tScB').classList.toggle('on',sc==='B');T.init();};
+$('tScA').onclick=()=>T.setScenario('A');$('tScB').onclick=()=>T.setScenario('B');
+$('tPlay').onclick=()=>{T.run=!T.run;$('tPlay').textContent=T.run?'Pause':'Weiter';};
+$('tReset').onclick=()=>T.init();
+T.sub=()=>{
+  const P=T.P,sols=[];
+  for(const p of P){
+    if(p.host)continue;
+    const sol=isSol(p);if(sol)sols.push(p);
+    const v=sol?0.8:1.9;
+    p.vx+=(Math.random()-.5)*0.6;p.vy+=(Math.random()-.5)*0.6;const m=Math.hypot(p.vx,p.vy)||1;p.vx*=v/m;p.vy*=v/m;
+    const px=p.x;p.x+=p.vx;p.y+=p.vy;
+    const R=sol?p.r+13:p.r;
+    if(p.x<B.l+R){p.x=B.l+R;p.vx=Math.abs(p.vx);} if(p.x>B.r-R){p.x=B.r-R;p.vx=-Math.abs(p.vx);}
+    if(p.y<B.t+R){p.y=B.t+R;p.vy=Math.abs(p.vy);} if(p.y>B.b-R){p.y=B.b-R;p.vy=-Math.abs(p.vy);}
+    if(Math.abs(p.x-B.mid)<B.mh+R){
+      const pass=!sol&&inPore(p.y,p.r);
+      if(!pass){if(px<B.mid){p.x=B.mid-B.mh-R;p.vx=-Math.abs(p.vx);}else{p.x=B.mid+B.mh+R;p.vx=Math.abs(p.vx);}}
+    }
+    if(p.type==='w'){const was=px<B.mid,now=p.x<B.mid;if(was!==now){if(was)T.lr++;else T.rl++;}}
+    if(p.cool>0)p.cool--;
+  }
+  // shells: move, release, bind
+  for(const s of sols){s.rot+=0.015;
+    for(let k=0;k<3;k++){const w=s.slots[k];if(!w)continue;const q=slotPos(s,k);w.x=q.x;w.y=q.y;
+      if(Math.random()<0.0025){s.slots[k]=null;w.host=null;w.cool=90;w.vx=Math.cos(q.a)*1.9;w.vy=Math.sin(q.a)*1.9;}}
+  }
+  for(const w of P){ if(w.type!=='w'||w.host||w.cool>0)continue;
+    for(const s of sols){ if((s.x<B.mid)!==(w.x<B.mid))continue;const dx=w.x-s.x,dy=w.y-s.y;
+      if(dx*dx+dy*dy<(s.r+15)*(s.r+15)){const k=s.slots.indexOf(null);if(k>=0&&Math.random()<0.2){s.slots[k]=w;w.host=s;break;}}}
+  }
+};
+T.step=()=>{const n=+$('tSpeed').value;for(let i=0;i<n;i++)T.sub();T.f++;if(T.f%8===0)T.updateUI();};
+T.updateUI=()=>{
+  let L=0,R=0,dL=0;for(const p of T.P){if(p.type==='w'){p.x<B.mid?L++:R++;}if(p.type==='d'&&p.x<B.mid)dL++;}
+  $('nL').textContent=L;$('nR').textContent=R;$('barL').style.width=(L/(L+R)*100)+'%';$('barR').style.width=(R/(L+R)*100)+'%';
+  const s=Math.sqrt(L/T.n0);const e=$('miniEgg');e.setAttribute('rx',(24*s).toFixed(1));e.setAttribute('ry',(32*s).toFixed(1));
+  e.setAttribute('fill',T.sc==='B'?`rgb(${mix([254,243,199],[196,170,250],Math.min(1,dL/12)).join(',')})`:'#fef3c7');
+  $('nLR').textContent=T.lr;$('nRL').textContent=T.rl;const net=T.rl-T.lr;
+  $('netto').innerHTML='<b>Netto: '+(net>0?net+' ins Ei':net<0?(-net)+' aus dem Ei':'0')+'</b>';
+  $('dyeIn').textContent=T.sc==='B'?' · Farbteilchen im Ei: '+dL:'';
+};
+T.draw=()=>{
+  const ctx=T.cv.ctx;ctx.clearRect(0,0,900,520);
+  ctx.fillStyle='rgba(254,243,199,.55)';ctx.fillRect(B.l,B.t,B.mid-B.l,B.b-B.t);
+  ctx.fillStyle=T.sc==='A'?'rgba(254,215,170,.35)':'rgba(221,214,254,.45)';ctx.fillRect(B.mid,B.t,B.r-B.mid,B.b-B.t);
+  ctx.strokeStyle='#cbd5e1';ctx.lineWidth=2;ctx.strokeRect(B.l,B.t,B.r-B.l,B.b-B.t);
+  label(ctx,'Ei-Innere',(B.l+B.mid)/2,22,18,'#92400e');
+  label(ctx,T.sc==='A'?'Zuckerwasser':'Wasser + Lebensmittelfarbe',(B.mid+B.r)/2,22,18,T.sc==='A'?'#9f1239':'#5b21b6');
+  // membrane
+  ctx.fillStyle='#1f2937';
+  for(let y=B.t;y<B.b;y+=PER){const h=Math.min(PER-GAP,B.b-y);rr(ctx,B.mid-B.mh,y,B.mh*2,h,3);ctx.fill();}
+  const showB=$('tBind').checked;
+  // bound water halos
+  if(showB){ctx.strokeStyle='rgba(37,99,235,.35)';ctx.lineWidth=1;
+    for(const p of T.P){if(p.host){ctx.beginPath();ctx.moveTo(p.host.x,p.host.y);ctx.lineTo(p.x,p.y);ctx.stroke();}}}
+  for(const p of T.P){
+    if(p.type==='w'){circle(ctx,p.x,p.y,p.r);ctx.fillStyle=p.host&&showB?'#93c5fd':'#2563eb';ctx.fill();
+      if(p.host&&showB){ctx.strokeStyle='#1d4ed8';ctx.lineWidth=1;ctx.stroke();}}
+    else if(p.type==='d'){circle(ctx,p.x,p.y,p.r);ctx.fillStyle='#7c3aed';ctx.fill();}
+  }
+  for(const p of T.P){
+    if(p.type==='s'){circle(ctx,p.x,p.y,p.r);ctx.fillStyle='#e11d48';ctx.fill();}
+    else if(p.type==='p'){circle(ctx,p.x,p.y,p.r);ctx.fillStyle='#eab308';ctx.fill();ctx.strokeStyle='#a16207';ctx.lineWidth=1.2;ctx.stroke();}
+  }
+  label(ctx,'Eihaut',B.mid,B.b+14,14,'#374151');
+};
+T.setScenario('A');T.updateUI();
+
+/* ================= LOOP ================= */
+function loop(){
+  if(active==='diff'){if(D.run)D.step();D.draw();}
+  else if(active==='ei'){E.step();E.draw();}
+  else if(active==='teil'){if(T.run)T.step();T.draw();}
+  requestAnimationFrame(loop);
+}
+show((location.hash||'#diff').slice(1));
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
